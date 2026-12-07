@@ -43,5 +43,11 @@ export default defineConfig<ConfigOptions>({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    // Safari's engine, for what renders differently there (`pnpm exec playwright install webkit`)
+    {
+      name: 'webkit',
+      testMatch: /sticky-header\.spec\.ts/,
+      use: { ...devices['Desktop Safari'] },
+    },
   ],
 })
