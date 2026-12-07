@@ -5,6 +5,7 @@ import type { NuGridColumnMenuItemsCallback } from '../../column'
 import type {
   NuGridAutoSizeStrategy,
   NuGridColumnMenuButton,
+  NuGridFillMode,
   NuGridResizeMode,
 } from '../../option-groups'
 import type { NuGridScrollbars } from '../../props'
@@ -25,5 +26,6 @@ export interface NuGridUIConfigContext<T extends TableData = TableData> {
   columnMenuButton: ComputedRef<NuGridColumnMenuButton | undefined>
   checkboxTheme: NuGridUIReturn['checkboxTheme']
   autoSizeMode?: Ref<NuGridAutoSizeStrategy>
+  fillMode?: Ref<NuGridFillMode>
   resizeMode?: Ref<NuGridResizeMode>
 }

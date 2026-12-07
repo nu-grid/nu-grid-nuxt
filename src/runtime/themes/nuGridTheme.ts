@@ -23,7 +23,8 @@ export const nuGridTheme = {
       'scrollbar-thin scrollbar-track-transparent scrollbar-thumb-(--ui-border-accented) hover:scrollbar-thumb-(--ui-text-dimmed) scrollbar-thumb-rounded',
     th: 'flex shrink-0 items-stretch p-0! group text-left rtl:text-right text-sm font-semibold text-highlighted py-2 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
     td: 'flex shrink-0 items-center overflow-hidden p-4 whitespace-nowrap text-sm text-muted outline-none! focus-visible:outline-none! border-b border-default',
-    tr: 'flex outline-none! focus-visible:outline-none!',
+    // Rows paint --nugrid-row-bg and set it per state, so pinned cells can repaint the same colour
+    tr: 'flex bg-[color:var(--nugrid-row-bg,transparent)] outline-none! focus-visible:outline-none!',
     loading: 'flex-1',
     empty: 'flex-1',
     separator: 'flex-1 h-0',
@@ -104,6 +105,14 @@ export const nuGridTheme = {
   },
   variants: {
     ...theme.variants,
+    // Replaces Nuxt UI's translucent bg-default/75: pinned cells paint their row's background
+    // (nugrid-pinned in the compound variant below)
+    pinned: {
+      true: {
+        th: 'sticky',
+        td: 'sticky',
+      },
+    },
     // Override Nuxt UI's virtualize variant to prevent overflow-clip on base
     virtualize: {
       false: {
@@ -124,7 +133,7 @@ export const nuGridTheme = {
     },
     focusRow: {
       true: {
-        tr: 'bg-primary/10 ring-2 ring-inset ring-primary/50',
+        tr: '[--nugrid-row-bg:color-mix(in_oklab,var(--ui-primary)_10%,transparent)] ring-2 ring-inset ring-primary/50',
         td: 'bg-primary/10',
       },
       false: {},
@@ -200,9 +209,9 @@ export const nuGridTheme = {
     {
       pinned: true,
       class: {
-        th: 'sticky z-10',
-        td: 'sticky z-10',
-        thGroup: 'sticky z-10 bg-elevated',
+        th: 'sticky z-10 nugrid-pinned',
+        td: 'sticky z-10 nugrid-pinned',
+        thGroup: 'sticky z-10 bg-elevated nugrid-pinned',
       },
     },
     // Row invalid styling - apply early to ensure it takes precedence

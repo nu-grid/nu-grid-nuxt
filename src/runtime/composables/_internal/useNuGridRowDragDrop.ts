@@ -454,8 +454,9 @@ export function useNuGridRowDragDrop<T extends TableData>(
     const draggable = isRowDraggable(row)
     return {
       draggable,
-      class: draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed opacity-30',
-      onDragstart: (e: DragEvent) => draggable && handleRowDragStart(e, row),
+      'data-row-drag-handle': '',
+      'class': draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed opacity-30',
+      'onDragstart': (e: DragEvent) => draggable && handleRowDragStart(e, row),
     }
   }
 

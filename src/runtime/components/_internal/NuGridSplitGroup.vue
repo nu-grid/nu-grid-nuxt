@@ -31,6 +31,7 @@ import {
   getHeaderPinningStyle,
   resolveStyleObject,
   resolveValue,
+  useNuGridFillMinWidth,
   useNuGridGroupSelection,
 } from '../../composables/_internal'
 import { FlexRender } from '../../utils/flexRender'
@@ -84,6 +85,7 @@ const {
   scrollbarThemeClass,
   scrollbarAttr,
   autoSizeMode,
+  fillMode,
 } = uiConfigContext
 
 // Sort stability — stale indicator when sort order is frozen after cell edit
@@ -112,7 +114,16 @@ const flexStyleOptions = computed(() => ({
   useCssFlexDistribution: autoSizeMode?.value === 'fill',
   manuallyResizedColumns: manuallyResizedColumns.value,
   columnSizing: tableApi.getState().columnSizing,
+  fillMode: fillMode?.value,
 }))
+
+/** In fill mode the base never gets narrower than its columns */
+const fillMinWidth = useNuGridFillMinWidth(
+  tableApi,
+  tableRef,
+  flexStyleOptions,
+  () => !!rowDragOptions.value.enabled,
+)
 
 /** Get header style with flex distribution support */
 function getHeaderStyle(header: Header<T>): Record<string, string | number> {
@@ -498,6 +509,7 @@ function measureElementRef(el: Element | ComponentPublicInstance | null) {
     <div
       ref="tableRef"
       :class="ui.base({ class: [propsUi?.base, autoSizeMode === 'fill' && 'w-full'] })"
+      :style="{ minWidth: fillMinWidth }"
     >
       <div v-if="caption || !!slots.caption" :class="ui.caption({ class: [propsUi?.caption] })">
         <slot name="caption">

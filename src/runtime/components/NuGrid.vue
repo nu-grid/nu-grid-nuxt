@@ -944,6 +944,7 @@ provide('nugrid-ui-config', {
   wrapText: computed(() => props.columnDefaults?.wrapText ?? false),
   checkboxTheme,
   autoSizeMode: autosizeFns.autoSizeMode,
+  fillMode: usePropWithDefault(props, 'layout', 'fillMode'),
   resizeMode,
   // Search theme slots
   searchPanel: computed(() => ui.value.searchPanel?.({ class: props.ui?.searchPanel }) ?? ''),

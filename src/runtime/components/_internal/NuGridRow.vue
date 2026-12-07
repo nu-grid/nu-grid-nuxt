@@ -72,6 +72,7 @@ const flexStyleOptions = computed(() => ({
   useCssFlexDistribution: uiConfigContext?.autoSizeMode?.value === 'fill',
   manuallyResizedColumns: resizeContext?.manuallyResizedColumns.value ?? new Set<string>(),
   columnSizing: tableApi.getState().columnSizing,
+  fillMode: uiConfigContext?.fillMode?.value,
 }))
 
 /** Get cell style with flex distribution support */
