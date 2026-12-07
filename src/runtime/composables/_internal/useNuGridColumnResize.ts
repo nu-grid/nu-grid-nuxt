@@ -34,6 +34,24 @@ export function useNuGridColumnResize<T extends TableData>(
   // Used to switch from CSS flex to fixed width after user resize
   const manuallyResizedColumns = ref<Set<string>>(new Set())
 
+  // Fill-mode widths captured from the DOM rather than set by a person, by column id.
+  // Those columns sit in manuallyResizedColumns (so they render fixed), but are released and
+  // re-measured whenever the column layout or container changes. A column stops counting as
+  // captured once anything else (a drag, setState, v-model) writes a different width.
+  const autoSizedWidths = new Map<string, number>()
+
+  function captureAutoSizedWidths(columnIds: string[]): void {
+    for (const id of columnIds) {
+      const width = columnSizingState.value[id]
+      if (width !== undefined) autoSizedWidths.set(id, width)
+    }
+  }
+
+  function isAutoSized(columnId: string): boolean {
+    const width = autoSizedWidths.get(columnId)
+    return width !== undefined && columnSizingState.value[columnId] === width
+  }
+
   // Store initial sizes when resize starts to detect actual size changes
   const resizeStartSizes = new Map<string, number>()
 
@@ -137,6 +155,25 @@ export function useNuGridColumnResize<T extends TableData>(
 
     // Merge with existing manually resized columns (preserves restored columns)
     manuallyResizedColumns.value = new Set([...manuallyResizedColumns.value, ...flexColumns])
+    captureAutoSizedWidths(flexColumns)
+  }
+
+  /**
+   * Release the widths captured from the DOM so those columns go back to flex,
+   * leaving widths a person set (by dragging or restored state) in place.
+   */
+  function clearAutoSizedColumns(): void {
+    if (autoSizedWidths.size === 0) return
+    const sizing = { ...columnSizingState.value }
+    const resized = new Set(manuallyResizedColumns.value)
+    for (const id of autoSizedWidths.keys()) {
+      if (!isAutoSized(id)) continue
+      delete sizing[id]
+      resized.delete(id)
+    }
+    autoSizedWidths.clear()
+    manuallyResizedColumns.value = resized
+    columnSizingState.value = sizing
   }
 
   /**
@@ -160,10 +197,24 @@ export function useNuGridColumnResize<T extends TableData>(
     const ratios: Record<string, number> = {}
 
     for (const [columnId, pixelWidth] of Object.entries(currentSizing)) {
+      if (isAutoSized(columnId)) continue
       ratios[columnId] = pixelWidth / containerWidth
     }
 
     return ratios
+  }
+
+  /**
+   * Column sizing without the widths captured from the DOM, which only reflect the layout at
+   * the time and would freeze those columns if restored.
+   */
+  function getPersistableSizing(): ColumnSizingState {
+    if (autoSizedWidths.size === 0) return columnSizingState.value
+    const sizing: ColumnSizingState = {}
+    for (const [columnId, width] of Object.entries(columnSizingState.value)) {
+      if (!isAutoSized(columnId)) sizing[columnId] = width
+    }
+    return sizing
   }
 
   /**
@@ -191,6 +242,7 @@ export function useNuGridColumnResize<T extends TableData>(
 
       // Mark these columns as manually resized so they use fixed widths
       manuallyResizedColumns.value = new Set([...manuallyResizedColumns.value, ...columnIds])
+      for (const id of columnIds) autoSizedWidths.delete(id)
     }
   }
 
@@ -208,6 +260,7 @@ export function useNuGridColumnResize<T extends TableData>(
       ...manuallyResizedColumns.value,
       ...Object.keys(sizing),
     ])
+    for (const id of Object.keys(sizing)) autoSizedWidths.delete(id)
   }
 
   // Track container width to detect resize
@@ -230,10 +283,15 @@ export function useNuGridColumnResize<T extends TableData>(
       }
       rafId = requestAnimationFrame(() => {
         rafId = null
-        // Reset manually resized columns to allow flex recalculation
-        manuallyResizedColumns.value = new Set()
-        // Also clear columnSizing state so flex can recalculate (SSR check uses this)
-        columnSizingState.value = {}
+        if (autoSize.value === 'fill') {
+          // Let captured columns flex again; widths a person dragged stay put
+          clearAutoSizedColumns()
+        } else {
+          // Reset manually resized columns to allow flex recalculation
+          manuallyResizedColumns.value = new Set()
+          // Also clear columnSizing state so flex can recalculate (SSR check uses this)
+          columnSizingState.value = {}
+        }
         // Wait for flex to recalculate, then sync widths
         nextTick(() => {
           syncInitialFlexWidths(true) // Force sync on container resize
@@ -242,12 +300,16 @@ export function useNuGridColumnResize<T extends TableData>(
     }
   }
 
+  // Set once the initial sync has run, so layout changes before then are left to it
+  let initialSyncDone = false
+
   // Sync flex column widths after initial render to prevent header/cell mismatch
   onMounted(() => {
     // Use double nextTick to ensure DOM is fully rendered including virtualized content
     nextTick(() => {
       nextTick(() => {
         syncInitialFlexWidths()
+        initialSyncDone = true
 
         // Set up ResizeObserver to re-sync on container resize
         if (tableRef.value && typeof ResizeObserver !== 'undefined') {
@@ -268,6 +330,7 @@ export function useNuGridColumnResize<T extends TableData>(
     if (newValue === 'fill' && oldValue !== 'fill') {
       // Reset manually resized columns and re-sync
       manuallyResizedColumns.value = new Set()
+      autoSizedWidths.clear()
       nextTick(() => {
         nextTick(() => {
           syncInitialFlexWidths()
@@ -275,6 +338,29 @@ export function useNuGridColumnResize<T extends TableData>(
       })
     }
   })
+
+  // In fill mode, re-measure captured widths when the visible columns, or a column's grow
+  // or size, change: a column that grew to fill the space goes back to its own size once
+  // more columns arrive.
+  watch(
+    () =>
+      tableApi
+        .getVisibleLeafColumns()
+        .map((col) => {
+          const colDef = col.columnDef as { grow?: boolean; size?: number }
+          return `${col.id}:${colDef.grow}:${colDef.size}`
+        })
+        .join('|'),
+    () => {
+      if (autoSize.value !== 'fill' || !initialSyncDone) return
+      clearAutoSizedColumns()
+      nextTick(() => {
+        nextTick(() => {
+          syncInitialFlexWidths(true)
+        })
+      })
+    },
+  )
 
   // Clean up ResizeObserver
   onUnmounted(() => {
@@ -335,6 +421,7 @@ export function useNuGridColumnResize<T extends TableData>(
 
         // Sync DOM widths to columnSizing (this updates getSize() return values)
         syncColumnWidthsFromDOM(columnsToSync)
+        captureAutoSizedWidths(columnsToSync)
 
         // Mark the resized column (and next column in shift mode) as manually resized
         const newSet = new Set(manuallyResizedColumns.value)
@@ -444,6 +531,7 @@ export function useNuGridColumnResize<T extends TableData>(
     // State persistence helpers
     getContainerWidth,
     getSizingAsRatios,
+    getPersistableSizing,
     applySizingFromRatios,
     applyRestoredSizing,
   }

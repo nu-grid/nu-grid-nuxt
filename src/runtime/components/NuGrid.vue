@@ -511,6 +511,7 @@ const {
   manuallyResizedColumns,
   getContainerWidth,
   getSizingAsRatios,
+  getPersistableSizing,
   applySizingFromRatios,
 } = useNuGridColumnResize(props, tableApi, tableRef, columnSizingState, columnSizingInfoState)
 
@@ -527,6 +528,7 @@ statePersistence.setResizeHelpers({
   getContainerWidth,
   getSizingAsRatios,
   applySizingFromRatios,
+  getPersistableSizing,
 })
 
 // Column drag and drop

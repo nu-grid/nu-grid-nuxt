@@ -46,6 +46,8 @@ export interface NuGridStatePersistenceHelpers {
   getSizingAsRatios: () => Record<string, number>
   /** Apply sizing from ratios and mark columns as manually resized */
   applySizingFromRatios: (ratios: Record<string, number>) => void
+  /** Get the sizing worth saving: leaves out fill-mode widths captured from the DOM */
+  getPersistableSizing?: () => ColumnSizingState
 }
 
 /**
@@ -168,8 +170,9 @@ export function useNuGridStatePersistence<T extends TableData = TableData>(
     if (hasKeys(states.columnPinningState.value)) {
       snapshot.columnPinning = states.columnPinningState.value
     }
-    if (hasKeys(states.columnSizingState.value)) {
-      snapshot.columnSizing = states.columnSizingState.value
+    const columnSizing = helpers?.getPersistableSizing?.() ?? states.columnSizingState.value
+    if (hasKeys(columnSizing)) {
+      snapshot.columnSizing = columnSizing
       // Also store as ratios for resolution-independent restoration
       if (helpers?.getSizingAsRatios) {
         const ratios = helpers.getSizingAsRatios()
