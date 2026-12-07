@@ -228,8 +228,6 @@ function virtStyle(virtualRow: VirtualItem): NuGridVirtualItemStyle {
         zIndex: 30,
         ...(useDynamicHeight ? {} : { height: `${resolvedHeight}px` }),
         backgroundColor: 'var(--ui-bg)',
-        // Shadow extends only above to cover subpixel gap at top
-        boxShadow: '0 -1px 0 var(--ui-bg)',
       }
     }
 
@@ -513,6 +511,7 @@ function measureElementRef(el: Element | ComponentPublicInstance | null) {
         :class="[
           ui.thead({ class: [propsUi?.thead] }),
           stickyEnabled ? ui.stickyColumnHeader({ class: [propsUi?.stickyColumnHeader] }) : {},
+          stickyEnabled && 'nugrid-sticky-top',
         ]"
         :data-sticky-header="stickyEnabled ? 'true' : undefined"
       >
@@ -561,6 +560,11 @@ function measureElementRef(el: Element | ComponentPublicInstance | null) {
                     : undefined
                 "
                 :data-index="virtualRow.index"
+                :class="
+                  stickyEnabled && stickyOffsets.get(virtualRow.index) === 0
+                    ? 'nugrid-sticky-top'
+                    : undefined
+                "
                 :style="virtStyle(virtualRow)"
               >
                 <template v-if="virtualRowItems[virtualRow.index]">

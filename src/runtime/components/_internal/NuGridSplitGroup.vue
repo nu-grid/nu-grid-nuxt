@@ -540,6 +540,11 @@ function measureElementRef(el: Element | ComponentPublicInstance | null) {
                     : undefined
                 "
                 :data-index="virtualRow.index"
+                :class="
+                  stickyEnabled && stickyOffsets.get(virtualRow.index) === 0
+                    ? 'nugrid-sticky-top'
+                    : undefined
+                "
                 :style="virtStyle(virtualRow)"
               >
                 <template v-if="virtualRowItems[virtualRow.index]">
@@ -695,6 +700,7 @@ function measureElementRef(el: Element | ComponentPublicInstance | null) {
                       stickyEnabled
                         ? ui.stickyGroupHeader({ class: [propsUi?.stickyGroupHeader] })
                         : 'bg-default',
+                      stickyEnabled && 'nugrid-sticky-top',
                     ]"
                   >
                     <ReuseGroupHeaderTemplate

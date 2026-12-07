@@ -80,6 +80,25 @@
     linear-gradient(var(--nugrid-bg, var(--ui-bg)), var(--nugrid-bg, var(--ui-bg)));
 }
 
+/*
+ * The sticky row at the top of the grid (the column header, or the first sticky group header)
+ *
+ * Safari composites a sticky element as a layer of its own and moves it apart from the rows
+ * scrolling beneath it. When the grid sits at a fractional device-pixel offset on the page, the two
+ * layers can round to different device pixels, leaving a one-pixel seam above the header that the
+ * rows show through. The header's own background extends one pixel above its top edge to fill that
+ * seam. Anywhere else the band lies outside the grid's scrollport and is clipped away.
+ */
+.nugrid-sticky-top::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 1px;
+  background: inherit;
+  pointer-events: none;
+}
+
 .nugrid-pinned::after {
   content: '';
   position: absolute;

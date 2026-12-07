@@ -492,6 +492,7 @@ function getVirtualItemStyle(
           :class="[
             ui.thead({ class: [propsUi?.thead] }),
             stickyEnabled ? ui.stickyColumnHeader({ class: [propsUi?.stickyColumnHeader] }) : {},
+            stickyEnabled && 'nugrid-sticky-top',
           ]"
           :data-sticky-header="stickyEnabled ? 'true' : undefined"
           data-multi-row-headers="true"
@@ -690,6 +691,7 @@ function getVirtualItemStyle(
           :class="[
             ui.thead({ class: [propsUi?.thead] }),
             stickyEnabled ? ui.stickyColumnHeader({ class: [propsUi?.stickyColumnHeader] }) : {},
+            stickyEnabled && 'nugrid-sticky-top',
           ]"
           :data-sticky-header="stickyEnabled ? 'true' : undefined"
         >
@@ -937,6 +939,9 @@ function getVirtualItemStyle(
                     stickyEnabled
                       ? ui.stickyColumnHeader({ class: [propsUi?.stickyColumnHeader] })
                       : {},
+                    stickyEnabled &&
+                      stickyOffsets.get(virtualRow.index) === 0 &&
+                      'nugrid-sticky-top',
                   ]"
                   :style="getVirtualItemStyle('column-headers', virtualRow)"
                 >
