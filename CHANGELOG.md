@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.6](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.5...v0.4.6) (2026-12-07)
+
+
+### ✨ Features
+
+* Fill mode that keeps column size as a floor, and pinned cells that follow their row's background ([#35](https://github.com/nu-grid/nu-grid-nuxt/issues/35)) ([ed7a3b5](https://github.com/nu-grid/nu-grid-nuxt/commit/ed7a3b520c653c73a21553fc321bb6e09a19a8d1))
+
 ## [0.4.5](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.4...v0.4.5) (2026-11-20)
 
 
