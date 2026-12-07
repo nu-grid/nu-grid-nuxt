@@ -113,6 +113,7 @@ const props = withDefaults(defineProps<NuGridProps<T>>(), {
   enableSorting: undefined,
   enableMultiSort: undefined,
   enableExpanding: undefined,
+  dataTypeInference: undefined,
 })
 
 const emit = defineEmits<{

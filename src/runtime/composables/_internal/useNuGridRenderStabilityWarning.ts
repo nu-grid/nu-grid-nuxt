@@ -4,6 +4,8 @@ import { watch } from 'vue'
 
 import type { NuGridColumn } from '../../types'
 
+import { resolveColumnId } from '../../engine/column'
+
 export const RENDER_STABILITY_DOCS_URL =
   'https://www.nu-grid.dev/essentials/columns#keep-render-functions-stable'
 
@@ -11,21 +13,13 @@ type RenderKey = 'header' | 'cell'
 type RenderFn = (...args: any[]) => any
 const RENDER_KEYS: RenderKey[] = ['header', 'cell']
 
-// Same id the engine gives a column (engine/column.ts resolveColumnId)
-function columnId(column: NuGridColumn<any>): string | undefined {
-  return (
-    column.id ??
-    (column.accessorKey ? String(column.accessorKey).replaceAll('.', '_') : undefined) ??
-    (typeof column.header === 'string' ? column.header : undefined)
-  )
-}
-
 function collectRenderFns(
   columns: NuGridColumn<any>[] | undefined,
   out = new Map<string, Partial<Record<RenderKey, RenderFn>>>(),
 ) {
   for (const column of columns ?? []) {
-    const id = columnId(column)
+    // '' means the column has no id the grid can track
+    const id = resolveColumnId(column as any)
     if (id) {
       const fns: Partial<Record<RenderKey, RenderFn>> = {}
       for (const key of RENDER_KEYS) {
