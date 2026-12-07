@@ -101,6 +101,69 @@ describe('useNuGridRenderStabilityWarning', () => {
   })
 })
 
+describe('useNuGridRenderStabilityWarning footers', () => {
+  const footerColumns = (footer: NuGridColumn<any>['footer']): NuGridColumn<any>[] => [
+    { accessorKey: 'qty', header: 'Qty', footer },
+    { accessorKey: 'name', header: 'Name' },
+  ]
+
+  it('warns once when a footer function changes identity, naming the column', async () => {
+    const columns = ref(footerColumns(() => 'total 1'))
+    useNuGridRenderStabilityWarning(columns, true)
+
+    columns.value = footerColumns(() => 'total 2')
+    await nextTick()
+    expect(stabilityWarnings()).toHaveLength(1)
+    expect(String(stabilityWarnings()[0]![0])).toContain("Column 'qty'")
+    expect(String(stabilityWarnings()[0]![0])).toContain('footer')
+
+    columns.value = footerColumns(() => 'total 3')
+    await nextTick()
+    expect(stabilityWarnings()).toHaveLength(1)
+  })
+
+  it('does not warn for an identical footer function or a string footer', async () => {
+    const footer = () => 'total'
+    const columns = ref(footerColumns(footer))
+    useNuGridRenderStabilityWarning(columns, true)
+
+    columns.value = footerColumns(footer)
+    await nextTick()
+    columns.value = footerColumns('Total')
+    await nextTick()
+    columns.value = footerColumns('Total')
+    await nextTick()
+    expect(stabilityWarnings()).toHaveLength(0)
+  })
+
+  it('does not warn for footers on added or removed columns', async () => {
+    const columns = ref<NuGridColumn<any>[]>([{ accessorKey: 'name', header: 'Name' }])
+    useNuGridRenderStabilityWarning(columns, true)
+
+    columns.value = [
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'qty', header: 'Qty', footer: () => 'a' },
+    ]
+    await nextTick()
+    columns.value = [{ accessorKey: 'other', header: 'Other', footer: () => 'b' }]
+    await nextTick()
+    expect(stabilityWarnings()).toHaveLength(0)
+  })
+
+  it('warns from a mounted grid when its footer functions are rebuilt', async () => {
+    const data = [{ id: 'a', name: 'Ada', qty: 2 }]
+    const make = () => footerColumns(() => 'total')
+    const wrapper = await mountSuspended(NuGrid, {
+      props: { data, columns: make(), rowId: 'id' } as any,
+    })
+
+    await wrapper.setProps({ columns: make() } as any)
+    await wrapper.setProps({ columns: make() } as any)
+    expect(stabilityWarnings()).toHaveLength(1)
+    expect(String(stabilityWarnings()[0]![0])).toContain("Column 'qty'")
+  })
+})
+
 describe('NuGrid render stability warning', () => {
   it('warns once per column id per grid when columns are rebuilt with new cell functions', async () => {
     const data = [{ id: 'a', name: 'Ada', team: 'design' }]

@@ -9,9 +9,9 @@ import { resolveColumnId } from '../../engine/column'
 export const RENDER_STABILITY_DOCS_URL =
   'https://www.nu-grid.dev/essentials/columns#keep-render-functions-stable'
 
-type RenderKey = 'header' | 'cell'
+type RenderKey = 'header' | 'cell' | 'footer'
 type RenderFn = (...args: any[]) => any
-const RENDER_KEYS: RenderKey[] = ['header', 'cell']
+const RENDER_KEYS: RenderKey[] = ['header', 'cell', 'footer']
 
 function collectRenderFns(
   columns: NuGridColumn<any>[] | undefined,
@@ -33,9 +33,10 @@ function collectRenderFns(
 }
 
 /**
- * Dev-only: warn when a column keeps its id but gets a new `header` or `cell` function.
+ * Dev-only: warn when a column keeps its id but gets a new `header`, `cell` or `footer`
+ * function.
  * NuGridFlexRender renders those with `h(fn)`, so Vue treats each new function as a new
- * component and remounts every header and cell of that column. Warns once per column id.
+ * component and remounts everything it draws in that column. Warns once per column id.
  */
 export function useNuGridRenderStabilityWarning(
   columns: Ref<NuGridColumn<any>[] | undefined>,
