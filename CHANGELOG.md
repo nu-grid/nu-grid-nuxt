@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.7](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.6...v0.4.7) (2026-12-07)
+
+
+### 🐛 Bug Fixes
+
+* Re-measure fill-layout column widths when the visible columns change ([#37](https://github.com/nu-grid/nu-grid-nuxt/issues/37)) ([ac71478](https://github.com/nu-grid/nu-grid-nuxt/commit/ac71478132ed0cc437a092a7a1cc0ffd4b934eb6))
+
 ## [0.4.6](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.5...v0.4.6) (2026-12-07)
 
 
