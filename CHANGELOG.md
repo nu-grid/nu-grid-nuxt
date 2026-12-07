@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.8...v0.4.9) (2026-12-07)
+
+
+### 🐛 Bug Fixes
+
+* Fill the Safari seam above sticky headers in div and split-group modes ([#41](https://github.com/nu-grid/nu-grid-nuxt/issues/41)) ([f175e48](https://github.com/nu-grid/nu-grid-nuxt/commit/f175e483e3e80cef45ceb1d6e0d032207d83267e))
+
 ## [0.4.8](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.7...v0.4.8) (2026-12-07)
 
 
