@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.8](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.7...v0.4.8) (2026-12-07)
+
+
+### ✨ Features
+
+* Warn in development when a column's header, cell or footer render function changes identity ([590e788](https://github.com/nu-grid/nu-grid-nuxt/commit/590e788636ef487c55c3e41c98b83ca6dcf89f55))
+
+
+### 🐛 Bug Fixes
+
+* Run data type inference by default, as documented (opt out with :data-type-inference="false") ([590e788](https://github.com/nu-grid/nu-grid-nuxt/commit/590e788636ef487c55c3e41c98b83ca6dcf89f55))
+
 ## [0.4.7](https://github.com/nu-grid/nu-grid-nuxt/compare/v0.4.6...v0.4.7) (2026-12-07)
 
 
