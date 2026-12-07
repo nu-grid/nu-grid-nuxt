@@ -60,6 +60,70 @@ export function useNuGridColumns<T extends TableData>(
   // Cache plugin lookups per cellDataType to avoid repeated lookups during column processing
   const pluginCache = new Map<string, ReturnType<typeof nuGridCellTypeRegistry.get> | undefined>()
 
+  // Generated cell renderers are created once per plugin (and the fallback once per grid), not on
+  // every recompute: FlexRender renders them with h(fn), so a new function remounts every cell.
+  type CellPlugin = NonNullable<ReturnType<typeof nuGridCellTypeRegistry.get>>
+  type CellRenderer = NonNullable<NuGridColumn<T>['cell']>
+  const defaultRendererCells = new WeakMap<CellPlugin, CellRenderer>()
+  const formatterCells = new WeakMap<CellPlugin, CellRenderer>()
+
+  function defaultRendererCell(plugin: CellPlugin): CellRenderer {
+    let cell = defaultRendererCells.get(plugin)
+    if (!cell) {
+      cell = ({ getValue, row, column: colColumn, table }) => {
+        const context: any = {
+          cell: { getValue, column: colColumn },
+          row,
+          getValue,
+          column: colColumn,
+          table,
+        }
+        return plugin.defaultCellRenderer!(context)
+      }
+      defaultRendererCells.set(plugin, cell)
+    }
+    return cell
+  }
+
+  function formatterCell(plugin: CellPlugin): CellRenderer {
+    let cell = formatterCells.get(plugin)
+    if (!cell) {
+      cell = ({ getValue, row, column: colColumn, table }) => {
+        const rawValue = getValue()
+        // Create plugin context for formatter
+        const pluginContext: any = {
+          cell: { getValue: () => rawValue, column: colColumn },
+          row,
+          columnDef: colColumn.columnDef,
+          column: colColumn,
+          getValue: () => rawValue,
+          isFocused: false,
+          canEdit: true,
+          data: data.value,
+          tableApi: table,
+          startEditing: () => {},
+          stopEditing: () => {},
+          emitChange: () => {},
+        }
+        const formattedValue = plugin.formatter!(rawValue, pluginContext)
+        if (formattedValue === '' || formattedValue === null || formattedValue === undefined) {
+          return '\u00A0'
+        }
+        return formattedValue
+      }
+      formatterCells.set(plugin, cell)
+    }
+    return cell
+  }
+
+  const fallbackCell: CellRenderer = ({ getValue }) => {
+    const value = getValue()
+    if (value === '' || value === null || value === undefined) {
+      return '\u00A0'
+    }
+    return String(value)
+  }
+
   const columns = computed<NuGridColumn<T>[]>(() => {
     // Access dataTypeInference.value directly to establish reactive dependency
     // (processColumns accesses it, but Vue needs to see it in the computed callback)
@@ -154,55 +218,18 @@ export function useNuGridColumns<T extends TableData>(
 
         // Use plugin default cell renderer if no cell renderer is provided
         if (!col.cell && plugin?.defaultCellRenderer) {
-          col.cell = ({ getValue, row, column: colColumn, table }) => {
-            const context: any = {
-              cell: { getValue, column: colColumn },
-              row,
-              getValue,
-              column: colColumn,
-              table,
-            }
-            return plugin.defaultCellRenderer!(context)
-          }
+          col.cell = defaultRendererCell(plugin)
         }
 
         // Apply plugin formatter if no custom cell renderer and plugin provides formatter
         if (!col.cell && plugin?.formatter) {
-          col.cell = ({ getValue, row, column: colColumn, table }) => {
-            const rawValue = getValue()
-            // Create plugin context for formatter
-            const pluginContext: any = {
-              cell: { getValue: () => rawValue, column: colColumn },
-              row,
-              columnDef: colColumn.columnDef,
-              column: colColumn,
-              getValue: () => rawValue,
-              isFocused: false,
-              canEdit: true,
-              data: data.value,
-              tableApi: table,
-              startEditing: () => {},
-              stopEditing: () => {},
-              emitChange: () => {},
-            }
-            const formattedValue = plugin.formatter!(rawValue, pluginContext)
-            if (formattedValue === '' || formattedValue === null || formattedValue === undefined) {
-              return '\u00A0'
-            }
-            return formattedValue
-          }
+          col.cell = formatterCell(plugin)
         }
       }
 
       // Default cell renderer if still no cell renderer
       if (!col.cell) {
-        col.cell = ({ getValue }) => {
-          const value = getValue()
-          if (value === '' || value === null || value === undefined) {
-            return '\u00A0'
-          }
-          return String(value)
-        }
+        col.cell = fallbackCell
       }
 
       return col
