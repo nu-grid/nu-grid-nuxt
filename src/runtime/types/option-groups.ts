@@ -366,6 +366,15 @@ export type NuGridLayoutMode = 'div' | 'group' | 'splitgroup'
 export type NuGridAutoSizeStrategy = 'fill' | 'content' | false
 
 /**
+ * How `autoSize: 'fill'` treats each column's `size`
+ * - 'fit': Columns always fit the container, shrinking below `size` down to `minSize`
+ * - 'grow': `size` is the column's minimum width. Growable columns share any extra space;
+ *   when the columns are wider than the container they keep their sizes and the grid scrolls
+ *   sideways, with pinned columns staying in view
+ */
+export type NuGridFillMode = 'fit' | 'grow'
+
+/**
  * Column resize mode
  * - 'shift': Resizing a column shifts adjacent columns to maintain table width
  * - 'expand': Resizing a column expands/shrinks the table width
@@ -415,6 +424,19 @@ export interface NuGridLayoutOptions {
    * @defaultValue 'fill'
    */
   autoSize?: NuGridAutoSizeStrategy
+
+  /**
+   * How `autoSize: 'fill'` treats each column's `size`
+   * - 'fit': Columns always fit the container. Growable columns shrink below `size`
+   *   (down to `minSize`) when the container is narrower than the columns.
+   * - 'grow': Each column's `size` is its minimum width. When the columns are narrower than the
+   *   container, growable columns share the extra space and the grid is exactly as wide as the
+   *   container. When they are wider, columns keep their sizes, the grid scrolls sideways, and
+   *   left- and right-pinned columns stay pinned and visible.
+   * Has no effect unless `autoSize` is 'fill'.
+   * @defaultValue 'fit'
+   */
+  fillMode?: NuGridFillMode
 
   /**
    * Column resize behavior

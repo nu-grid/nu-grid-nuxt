@@ -82,6 +82,7 @@ export type {
   NuGridColumnPlacement,
   NuGridEditingOptions,
   NuGridExcelExportOptions,
+  NuGridFillMode,
   NuGridFocusOptions,
   NuGridGrandTotalsConfig,
   NuGridLayoutMode,

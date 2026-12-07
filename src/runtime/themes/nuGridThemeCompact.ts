@@ -26,12 +26,13 @@ export const nuGridThemeCompact = {
     // only resolves the two when both are plain (an !important and a plain class both survive, and the
     // !important one always wins, so fill never filled). overflow-visible! stays: it must beat Nuxt UI
     // table's overflow-clip.
-    base: 'flex flex-col bg-default w-max min-w-0 overflow-visible!',
+    base: 'flex flex-col bg-[color:var(--nugrid-bg,var(--ui-bg))] w-max min-w-0 overflow-visible!',
     // Tighter spacing: px-2 py-1.5 instead of px-4 py-3.5
     th: 'flex shrink-0 items-stretch p-0! group bg-elevated border-r border-default last:border-r-0 text-left rtl:text-right text-xs font-semibold text-highlighted uppercase tracking-wide',
     // Tighter cell padding: px-2 py-1 instead of p-4
     td: 'flex shrink-0 items-center overflow-hidden border-r border-default/50 last:border-r-0 px-2 py-1 whitespace-nowrap text-[0.8125rem] text-highlighted outline-none! focus-visible:outline-none!',
-    tr: 'flex border-b border-default hover:bg-elevated/50 outline-none! focus-visible:outline-none!',
+    // Rows paint --nugrid-row-bg and set it per state, so pinned cells can repaint the same colour
+    tr: 'flex border-b border-default bg-[color:var(--nugrid-row-bg,transparent)] hover:[--nugrid-row-bg:color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent)] outline-none! focus-visible:outline-none!',
     tbody: 'divide-y-0!',
     loading: 'flex-1',
     empty: 'flex-1',
@@ -107,6 +108,14 @@ export const nuGridThemeCompact = {
   },
   variants: {
     ...theme.variants,
+    // Replaces Nuxt UI's translucent bg-default/75: pinned cells paint their row's background
+    // (nugrid-pinned in the compound variant below)
+    pinned: {
+      true: {
+        th: 'sticky',
+        td: 'sticky',
+      },
+    },
     // Override Nuxt UI's virtualize variant to prevent overflow-clip on base
     virtualize: {
       false: {
@@ -127,7 +136,7 @@ export const nuGridThemeCompact = {
     },
     focusRow: {
       true: {
-        tr: 'bg-primary/10 ring-1 ring-inset ring-primary/50',
+        tr: '[--nugrid-row-bg:color-mix(in_oklab,var(--ui-primary)_10%,transparent)] ring-1 ring-inset ring-primary/50',
         td: 'bg-primary/10',
       },
       false: {},
@@ -194,9 +203,9 @@ export const nuGridThemeCompact = {
     {
       pinned: true,
       class: {
-        th: 'sticky z-10 bg-elevated',
-        td: 'sticky z-10 bg-default',
-        thGroup: 'sticky z-10 bg-primary/6 dark:bg-primary/12',
+        th: 'sticky z-10 nugrid-pinned',
+        td: 'sticky z-10 nugrid-pinned',
+        thGroup: 'sticky z-10 nugrid-pinned',
       },
     },
     // Row invalid styling - apply early to ensure it takes precedence

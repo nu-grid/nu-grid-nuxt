@@ -61,3 +61,30 @@
     }
   }
 }
+
+/*
+ * Row and pinned-cell backgrounds
+ *
+ * --nugrid-row-bg  The row's background (may be translucent). Rows paint it, and the themes set it
+ *                  per state, e.g. `hover:[--nugrid-row-bg:...]`. Set it the same way to theme rest,
+ *                  hover and selected rows; pinned cells follow it.
+ * --nugrid-bg      The grid's surface beneath the rows, defaulting to --ui-bg.
+ *
+ * Pinned cells sit over the cells scrolling beneath them, so they can't be transparent. They paint
+ * the row's background over the grid's surface (opaque, and the same colour an unpinned cell shows),
+ * and repaint their own background (focus, validation, drag states) on top of that.
+ */
+.nugrid-pinned {
+  background-image:
+    linear-gradient(var(--nugrid-row-bg, transparent), var(--nugrid-row-bg, transparent)),
+    linear-gradient(var(--nugrid-bg, var(--ui-bg)), var(--nugrid-bg, var(--ui-bg)));
+}
+
+.nugrid-pinned::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: inherit;
+}

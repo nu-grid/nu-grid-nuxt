@@ -50,6 +50,7 @@ export const nuGridDefaults = {
     stickyHeaders: false,
     scrollbars: 'scroll',
     autoSize: 'fill',
+    fillMode: 'fit',
     // resizeMode defaults to 'shift' when autoSize is 'fill', otherwise 'expand'
   },
   columnDefaults: {
