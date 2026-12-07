@@ -89,6 +89,7 @@ import {
   useKeyboardSetup,
 } from '../composables/_internal/keyboard-handlers'
 import { resolvePagingOptions } from '../composables/_internal/useNuGridPaging'
+import { useNuGridRenderStabilityWarning } from '../composables/_internal/useNuGridRenderStabilityWarning'
 import { useNuGridCellTypeRegistry } from '../composables/useNuGridCellTypeRegistry'
 import { nuGridDefaults, usePropWithDefault } from '../config/_internal'
 import { NUGRID_EVENTS_KEY } from '../types/events'
@@ -112,6 +113,7 @@ const props = withDefaults(defineProps<NuGridProps<T>>(), {
   enableSorting: undefined,
   enableMultiSort: undefined,
   enableExpanding: undefined,
+  dataTypeInference: undefined,
 })
 
 const emit = defineEmits<{
@@ -175,6 +177,9 @@ const hasRowSlot = computed(() => !!(slots as any).row)
 const rawData = ref(props.data ?? []) as Ref<T[]>
 
 const propsColumns = computed(() => props.columns)
+if (import.meta.dev || import.meta.test) {
+  useNuGridRenderStabilityWarning(propsColumns)
+}
 
 useNuGridDataWatch(props, rawData)
 

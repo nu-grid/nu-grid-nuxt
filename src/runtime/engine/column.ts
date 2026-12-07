@@ -47,7 +47,7 @@ function resolveAccessorFn<T>(
 // Column ID resolution
 // ---------------------------------------------------------------------------
 
-function resolveColumnId(columnDef: EngineColumnDef): string {
+export function resolveColumnId(columnDef: EngineColumnDef): string {
   return (
     columnDef.id ??
     (columnDef.accessorKey ? String(columnDef.accessorKey).replaceAll('.', '_') : undefined) ??
